@@ -8,67 +8,37 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, '15.1'
 prepare_react_native_project!
 
-linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
-end
+# Required for CocoaPods to slice and link Razorpay.xcframework and Firebase cleanly
+ENV['RCT_USE_RN_DEP'] = '0'
+ENV['RCT_USE_PREBUILT_RNCORE'] = '0'
+use_frameworks! :linkage => :static
+$RNFirebaseAsStaticFramework = true
 
 target 'follow' do
   config = use_native_modules!
 
-  pod 'GoogleUtilities', :modular_headers => true
-  pod 'FirebaseCore', :modular_headers => true
-
   use_react_native!(
     :path => config[:reactNativePath],
-    # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
   post_install do |installer|
-    # https://github.com
     react_native_post_install(
       installer,
       config[:reactNativePath],
       :mac_catalyst_enabled => false,
-      # :ccache_enabled => true
     )
 
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
-        # Fix Xcode 26+ minimum deployment target (15.0) for privacy & resource bundles
         if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.0
           config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
         end
 
-        # Fix Xcode 26+ Clang consteval errors in fmt
         if target.name == 'fmt'
           config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
         end
       end
-    end
-
-    # Link precompiled Razorpay frameworks into the main app target
-    installer.aggregate_targets.each do |aggregate_target|
-      aggregate_target.user_project.native_targets.each do |native_target|
-        if native_target.name == 'follow'
-          native_target.build_configurations.each do |config|
-            ldflags = config.build_settings['OTHER_LDFLAGS'] || ['$(inherited)']
-            ldflags = [ldflags] if ldflags.is_a?(String)
-            ldflags << '-framework "Razorpay"' unless ldflags.include?('-framework "Razorpay"')
-            ldflags << '-framework "RazorpayCore"' unless ldflags.include?('-framework "RazorpayCore"')
-            config.build_settings['OTHER_LDFLAGS'] = ldflags
-
-            fpaths = config.build_settings['FRAMEWORK_SEARCH_PATHS'] || ['$(inherited)']
-            fpaths = [fpaths] if fpaths.is_a?(String)
-            fpaths << '"${PODS_ROOT}/razorpay-pod/Pod"' unless fpaths.include?('"${PODS_ROOT}/razorpay-pod/Pod"')
-            fpaths << '"${PODS_ROOT}/razorpay-core-pod/Pod"' unless fpaths.include?('"${PODS_ROOT}/razorpay-core-pod/Pod"')
-            config.build_settings['FRAMEWORK_SEARCH_PATHS'] = fpaths
-          end
-        end
-      end
-      aggregate_target.user_project.save
     end
   end
 end
