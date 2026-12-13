@@ -48,5 +48,27 @@ target 'follow' do
         end
       end
     end
+
+    # Link precompiled Razorpay frameworks into the main app target
+    installer.aggregate_targets.each do |aggregate_target|
+      aggregate_target.user_project.native_targets.each do |native_target|
+        if native_target.name == 'follow'
+          native_target.build_configurations.each do |config|
+            ldflags = config.build_settings['OTHER_LDFLAGS'] || ['$(inherited)']
+            ldflags = [ldflags] if ldflags.is_a?(String)
+            ldflags << '-framework "Razorpay"' unless ldflags.include?('-framework "Razorpay"')
+            ldflags << '-framework "RazorpayCore"' unless ldflags.include?('-framework "RazorpayCore"')
+            config.build_settings['OTHER_LDFLAGS'] = ldflags
+
+            fpaths = config.build_settings['FRAMEWORK_SEARCH_PATHS'] || ['$(inherited)']
+            fpaths = [fpaths] if fpaths.is_a?(String)
+            fpaths << '"${PODS_ROOT}/razorpay-pod/Pod"' unless fpaths.include?('"${PODS_ROOT}/razorpay-pod/Pod"')
+            fpaths << '"${PODS_ROOT}/razorpay-core-pod/Pod"' unless fpaths.include?('"${PODS_ROOT}/razorpay-core-pod/Pod"')
+            config.build_settings['FRAMEWORK_SEARCH_PATHS'] = fpaths
+          end
+        end
+      end
+      aggregate_target.user_project.save
+    end
   end
 end
