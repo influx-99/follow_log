@@ -18,15 +18,13 @@ target 'follow' do
   config = use_native_modules!
 
   pod 'GoogleUtilities', :modular_headers => true
-    pod 'FirebaseCore', :modular_headers => true
+  pod 'FirebaseCore', :modular_headers => true
 
-
-     # React Native Firebase modules
+  # React Native Firebase modules
   pod 'RNFBApp', :path => '../node_modules/@react-native-firebase/app'
   pod 'RNFBMessaging', :path => '../node_modules/@react-native-firebase/messaging'
 
   pod 'RNBootSplash', :path => '../node_modules/react-native-bootsplash'
-
 
   use_react_native!(
     :path => config[:reactNativePath],
@@ -42,5 +40,15 @@ target 'follow' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Raise Pod targets (including privacy bundles) to at least iOS 15.0 for Xcode Cloud
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        deployment_target = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if deployment_target.nil? || deployment_target.to_f < 15.0
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+        end
+      end
+    end
   end
 end
