@@ -1,10 +1,25 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in /usr/local/Cellar/android-sdk/24.3.3/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Vector Icons
+-keep class com.oblador.vectoricons.** { *; }
+-keepclassmembers class com.oblador.vectoricons.** { *; }
 
-# Add any project specific keep options here:
+# --- Firebase & Google Play Services ---
+-keep class com.google.firebase.messaging.** { *; }
+-keep public class com.google.firebase.iid.FirebaseInstanceId { *; }
+-keep class com.google.android.gms.cloudmessaging.** { *; }
+-keep class com.google.android.gms.tasks.** { *; }
+
+# --- Native Activity & Channel Logic ---
+# This ensures MainActivity and all its methods (like createNotificationChannel) 
+# are not renamed or removed during assembleRelease.
+-keep class com.followuplead.MainActivity {
+    public void onCreate(android.os.Bundle);
+    private void createNotificationChannel();
+}
+
+# --- React Native Core ---
+-keep class com.facebook.react.** { *; }
+-keep public class com.facebook.react.bridge.JavaScriptModule { *; }
+-keep public class com.facebook.react.bridge.NativeModule { *; }
+
+# --- Keep Splash Screen (if using RNBootSplash) ---
+-keep class com.zoontek.rnbootsplash.** { *; }

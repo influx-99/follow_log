@@ -161,6 +161,7 @@ async function requestNotificationPermission() {
               const token = await getToken(messaging);
               if (token) {
                 setDeviceToken(token);
+                console.log('Device token:', token);
               }
               const uniqueId = await DeviceInfo.getUniqueId();
                 console.log('Device ID:', uniqueId);

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "638733547771",
+    "project_id": "followuplead-c34de",
+    "storage_bucket": "followuplead-c34de.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:638733547771:android:1fa7a6d596234b4ee3d85e",
+        "android_client_info": {
+          "package_name": "com.followuplead"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJWqzROZfnTXjXj9PpMCD-B3tjcsuIpPQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -578,14 +578,22 @@ const Dashboard = ({ navigation, route }) => {
             </TouchableOpacity>
 
             {/* Row 3 */}
-            <TouchableOpacity style={styles.dashPannelInnerBox}>
-              <Text style={styles.dashPannelBoxTextUp}>Today New</Text>
-              <Text style={styles.dashPannelBoxText}>{listData.new_leads}</Text>
+            <TouchableOpacity style={styles.dashPannelInnerBox}
+             onPress={() =>
+                navigation.navigate('TodoBoardScreen', { initialStage: 'all' })
+              }
+            >
+              <Text style={styles.dashPannelBoxTextUp}>Total Todo</Text>
+              <Text style={styles.dashPannelBoxText}>{listData.total_todo}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.dashPannelInnerBox}>
-              <Text style={styles.dashPannelBoxTextUp}>Today Followup</Text>
-              <Text style={styles.dashPannelBoxText}>{listData.today_followups}</Text>
+            <TouchableOpacity style={styles.dashPannelInnerBox}
+            onPress={() =>
+                navigation.navigate('TodoBoardScreen', { initialStage: 'pending' })
+              }
+            >
+              <Text style={styles.dashPannelBoxTextUp}>Pending Todo</Text>
+              <Text style={styles.dashPannelBoxText}>{listData.total_pending_todo}</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
