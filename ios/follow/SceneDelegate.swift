@@ -12,23 +12,29 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     guard let windowScene = scene as? UIWindowScene else { return }
     guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else { return }
 
+    let sceneWindow: UIWindow
     if let existingWindow = appDelegate.window {
-      existingWindow.windowScene = windowScene
-      window = existingWindow
+      sceneWindow = existingWindow
+      sceneWindow.windowScene = windowScene
     } else {
-      let sceneWindow = UIWindow(windowScene: windowScene)
+      sceneWindow = UIWindow(windowScene: windowScene)
       appDelegate.window = sceneWindow
-      window = sceneWindow
-
-      if let factory = appDelegate.reactNativeFactory {
-        factory.startReactNative(
-          withModuleName: "follow",
-          in: sceneWindow,
-          launchOptions: nil
-        )
-      }
     }
 
+    window = sceneWindow
+
+    if sceneWindow.rootViewController == nil, let factory = appDelegate.reactNativeFactory {
+      factory.startReactNative(
+        withModuleName: "follow",
+        in: sceneWindow,
+        launchOptions: nil
+      )
+    }
+
+    sceneWindow.makeKeyAndVisible()
+  }
+
+  func sceneDidBecomeActive(_ scene: UIScene) {
     window?.makeKeyAndVisible()
   }
 }
